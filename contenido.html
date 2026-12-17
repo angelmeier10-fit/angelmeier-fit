@@ -2176,7 +2176,7 @@ Historia 3 (CTA + sticker de link a la agenda): Elegís el diseño, escribís tu
 
     container.querySelectorAll('input[type="checkbox"]').forEach(bindCheckbox);
     container.querySelectorAll('details.block').forEach(applyStatus);
-    container.querySelectorAll('.copy-btn').forEach(bindCopyBtn);
+    container.querySelectorAll('.copy-btn[data-copy-target]').forEach(bindCopyBtn);
     container.querySelectorAll('details.block summary input[type="checkbox"]').forEach(box => {
       box.addEventListener('click', (e) => e.stopPropagation());
     });
