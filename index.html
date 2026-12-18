@@ -670,12 +670,14 @@ setTimeout(()=>{
 <div id="view-trainer" class="view active">
   <h1>Panel del Entrenador</h1>
   <div class="itabs">
-    <button class="itab active" id="it-alumnosuni" onclick="showPanel('alumnosuni',this)">👤 Alumnos</button>
+    <button class="itab active" id="it-semana" onclick="showPanel('semana',this)">📌 Esta semana</button>
+    <button class="itab" id="it-alumnosuni" onclick="showPanel('alumnosuni',this)">👤 Alumnos</button>
     <button class="itab" id="it-new" style="display:none" onclick="showPanel('new',this)">➕ Nuevo cliente</button>
     <button class="itab" id="it-edit" style="display:none" onclick="showPanel('edit',this)">✏️ Editar</button>
     <button class="itab" id="it-macro" style="display:none" onclick="showPanel('macro',this)">📊 Macrociclo</button>
   </div>
-  <div id="panel-alumnosuni">
+  <div id="panel-semana"></div>
+  <div id="panel-alumnosuni" style="display:none">
     <div class="card collapsed" id="sumar-alumnos-card">
       <div class="collapsible-card-hdr" onclick="document.getElementById('sumar-alumnos-card').classList.toggle('collapsed')">
         <h2 style="margin:0">➕ Sumar alumnos</h2><span class="card-toggle">▼</span>
@@ -2596,7 +2598,7 @@ async function init(){
   buildNotifications();
 
   hideLoading();
-  renderAlumnosUnificado();
+  renderSemana();
   renderExDB();
   populateCatFilter();
 }
@@ -2741,10 +2743,11 @@ function compareDates(a,b){
 
 function showPanel(p,btn){
   flushPendingAutosave();
-  ['new','edit','macro','alumnosuni'].forEach(id=>{const el=document.getElementById('panel-'+id);if(el)el.style.display='none';});
+  ['new','edit','macro','alumnosuni','semana'].forEach(id=>{const el=document.getElementById('panel-'+id);if(el)el.style.display='none';});
   document.getElementById('panel-'+p).style.display='block';
   document.querySelectorAll('.itab').forEach(t=>t.classList.remove('active'));
   if(btn)btn.classList.add('active');
+  if(p==='semana')renderSemana();
   if(p==='new')initNewClient();
   if(p==='alumnosuni'){uniFromSolicitudId=null;renderAlumnosUnificado();}
   if(p==='macro'&&editingId){
@@ -2885,7 +2888,7 @@ function suggestedNewWeek(prefix,weekNums){
     if(c?.startDate)cur=clientWeekTimeline({...c,weeks,repeatLast:true}).pop();
   }else if(prefix==='ep'&&editingPersonalPlan){
     const plan=planes.find(p=>p.id===editingPlanId);
-    const sub=alumnosUniCache.flatMap(a=>a.programs).find(p=>p.type==='subscription'&&p.sub.planId===editingPlanId)?.sub;
+    const sub=planSubs.get(editingPlanId);
     const who=plan?.members?.[0]||(sub&&{startWeek:sub.startWeek||1,startDate:sub.startDate});
     if(who?.startDate)cur=memberWeekView({weeks,repeatLast:true},{startWeek:who.startWeek,startDate:who.startDate}).cur;
   }
@@ -6066,6 +6069,7 @@ window.showPlanesPanel=showPlanesPanel;
 // ══ VISTA UNIFICADA "👤 Alumnos" — junta clientes + planes grupales + suscriptores ══
 // (Paso B completo: las 4 pantallas viejas que convivían con esta se borraron.)
 let alumnosUniCache=[];
+const planSubs=new Map(); // planId -> suscriptor con ese plan como principal
 
 async function buildAlumnosUnificadoGroups(subSnapIn){
   const groups=new Map();
@@ -6090,6 +6094,7 @@ async function buildAlumnosUnificadoGroups(subSnapIn){
   const subSnap=subSnapIn||await getDocs(collection(db,'subscribers'));
   subSnap.docs.forEach(d=>{
     const s={id:d.id,...d.data()};
+    if(s.planId)planSubs.set(s.planId,s);
     const key=keyOf(s.name||s.email,s.email);
     if(!groups.has(key))groups.set(key,{name:s.name||s.email||'(sin nombre)',email:s.email||'',programs:[]});
     groups.get(key).programs.push({type:'subscription',sub:s,uid:s.id});
@@ -6517,6 +6522,125 @@ function abrirFichaAlumno(term){
   window.scrollTo(0,0);
 }
 window.abrirFichaAlumno=abrirFichaAlumno;
+
+// ══ ESTA SEMANA: solo los alumnos que necesitan algo ══
+// Qué le falta a un plan para el alumno que va por `cur`; null = nada.
+// `propio`: plan de una sola persona. Los compartidos pueden volver a la
+// semana 1 a propósito, así que ahí solo se avisa en la última semana.
+function rutinaPendiente(weeks,repeatLast,cur,propio,today){
+  const vacia=n=>!(weeks[n]||[]).some(d=>d.blocks?.length);
+  const nums=Object.keys(weeks).map(Number);
+  const last=Math.max(...nums),n=weekDisp(cur),next=n+1;
+  if(vacia(cur.num))return{urgente:true,txt:`La semana ${cur.num} está vacía`,abrir:cur.num};
+  if(cur.from&&cur.from>today)return null;
+  if(!repeatLast){
+    if(propio&&cur.cycle)return{urgente:true,txt:`Volvió a la semana 1 (vuelta ${cur.cycle+1})`,abrir:last};
+    return cur.num===last&&(propio||nums.length>1)?{urgente:false,txt:`Última semana cargada (${last})`,abrir:last}:null;
+  }
+  if(weeks[next])return vacia(next)?{urgente:false,txt:`La semana ${next} está vacía`,abrir:next}:null;
+  return cur.rep?{urgente:true,txt:`Semana ${n}, duplicada de la ${cur.num} · cargá la ${next}`,abrir:last}
+    :{urgente:false,txt:`Última semana cargada (${n}) · cargá la ${next}`,abrir:last};
+}
+// Días sin entrenar si hay que escribirle (7 o más), o null. Sin registros se
+// cuenta desde que arrancó; si todavía no arrancó, no corresponde.
+function diasSinEntrenar(last,starts,today){
+  const ini=starts.filter(Boolean).map(s=>new Date(s+'T00:00:00')).sort((a,b)=>b-a)[0];
+  if(ini&&ini>today)return null;
+  const ref=last||ini;
+  if(!ref)return null;
+  const dias=Math.round((today-ref)/86400000);
+  return dias>=7?dias:null;
+}
+function pendientesSemana(alumnos,today){
+  const rutinas=new Map(),inactivos=[];
+  const vigente=exp=>!exp||new Date(exp+'T00:00:00')>=today;
+  const sumar=(key,base,r,name)=>{
+    if(!r)return;
+    if(!rutinas.has(key))rutinas.set(key,{...base,...r,names:[]});
+    const x=rutinas.get(key);
+    if(r.urgente&&!x.urgente)Object.assign(x,r);
+    if(!x.names.includes(name))x.names.push(name);
+  };
+  alumnos.forEach(a=>{
+    // Si tiene cuenta, el acceso es de la persona y no de cada plan.
+    const sub=a.programs.find(p=>p.type==='subscription')?.sub;
+    if(sub?estadoAccesoAlumno(sub).clave!=='activo':!a.activo)return;
+    const starts=[];let wa=sub?.whatsapp||'';
+    a.programs.forEach(p=>{
+      if(p.type==='personal'){
+        const c=p.client;wa||=c.whatsapp||'';
+        if(!vigente(c.expiry))return;
+        starts.push(c.startDate);
+        if(c.startDate&&Object.keys(c.weeks||{}).length)sumar('c:'+c.id,{tipo:'cliente',id:c.id,plan:c.routineName||'Plan personalizado'},rutinaPendiente(c.weeks,c.repeatLast,clientWeekTimeline(c).pop(),true,today),a.name);
+        return;
+      }
+      const m=p.type==='group'?p.member:{startWeek:p.sub.startWeek||1,startDate:p.sub.startDate||''};
+      if(p.type==='group'&&(m.status!=='active'||!vigente(m.expiry)))return;
+      const plan=p.type==='group'?p.plan:planes.find(x=>x.id===(p.sub.planId||planesFijosCache[p.sub.categoria]?.planId));
+      starts.push(m.startDate);
+      if(!plan||plan.continuo||!m.startDate||!planWeekNums(plan).length)return;
+      const propio=plan.kind==='personal';
+      sumar('p:'+plan.id,{tipo:propio?'personal':'grupal',id:plan.id,plan:plan.name},rutinaPendiente(plan.weeks,plan.repeatLast,memberWeekView(plan,m).cur,propio,today),a.name);
+    });
+    const dias=diasSinEntrenar(a.last,starts,today);
+    if(dias!==null)inactivos.push({name:a.name,dias,nunca:!a.last,wa});
+  });
+  return{rutinas:[...rutinas.values()].sort((x,y)=>y.urgente-x.urgente||x.names[0].localeCompare(y.names[0])),
+    inactivos:inactivos.sort((x,y)=>y.dias-x.dias)};
+}
+let semanaVista={rutinas:[],inactivos:[]};
+let semanaReq=0;
+async function renderSemana(){
+  const el=document.getElementById('panel-semana');
+  if(!el)return;
+  const req=++semanaReq;
+  if(!el.innerHTML)el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mu)">Cargando...</div>';
+  const today=new Date();today.setHours(0,0,0,0);
+  try{
+    const alumnos=await collectActividad(await getDocsSafe(collection(db,'subscribers')),true);
+    if(req!==semanaReq)return;
+    semanaVista=pendientesSemana(alumnos,today);
+  }catch(e){
+    if(req===semanaReq)el.innerHTML='<div class="card">⚠️ No se pudo cargar. <button class="btn bg2 sm" onclick="renderSemana()">🔄 Reintentar</button></div>';
+    return;
+  }
+  const{rutinas,inactivos}=semanaVista;
+  const fila=(color,titulo,detalle,botones)=>`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bd)">
+      <span style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></span>
+      <div style="flex:1;min-width:150px"><div style="font-size:.88rem;font-weight:600">${escHtml(titulo)}</div><div style="font-size:.78rem;color:var(--mu)">${escHtml(detalle)}</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${botones}</div>
+    </div>`;
+  const quien=n=>n.length<=3?n.join(', '):`${n.slice(0,3).join(', ')} y ${n.length-3} más`;
+  const rutHtml=rutinas.map((r,i)=>fila(r.urgente?'var(--rd)':'var(--yw)',r.tipo==='grupal'?r.plan:r.names[0],
+    r.tipo==='grupal'?`${r.txt} · ${quien(r.names)}`:r.txt,`<button class="btn bp xs" onclick="abrirRutinaSemana(${i})">✏️ Abrir rutina</button>`)).join('');
+  const inaHtml=inactivos.map((a,i)=>fila(a.dias>=14?'var(--rd)':'var(--yw)',a.name,
+    a.nunca?`Nunca registró · arrancó hace ${a.dias} días`:`Hace ${a.dias} días que no registra`,
+    `<button class="btn bgr xs" onclick="escribirInactivo(${i})">💬 WhatsApp</button><button class="btn bg2 xs" onclick="abrirFichaAlumno(semanaNombre(${i}))">Ver ficha</button>`)).join('');
+  const nada=txt=>`<div style="font-size:.85rem;color:var(--mu)">✅ ${txt}</div>`;
+  el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn bg2 sm" onclick="renderSemana()">🔄 Actualizar</button></div>
+    <div class="card"><h2>📝 Cargar rutina${rutinas.length?` (${rutinas.length})`:''}</h2>${rutHtml||nada('Todas las rutinas están al día.')}</div>
+    <div class="card"><h2>😴 No están entrenando${inactivos.length?` (${inactivos.length})`:''}</h2>${inaHtml||nada('Nadie lleva 7 días o más sin registrar.')}</div>`;
+}
+window.renderSemana=renderSemana;
+window.semanaNombre=i=>semanaVista.inactivos[i]?.name||'';
+window.abrirRutinaSemana=async function(i){
+  const r=semanaVista.rutinas[i];
+  if(!r)return;
+  if(r.tipo==='cliente')openEdit(r.id);
+  else if(r.tipo==='personal')irAEditarPlanPersonal(r.id);
+  else{irAVista('planes');openEditPlan(r.id);}
+  const prefix=r.tipo==='cliente'?'ec':'ep';
+  const sel=document.getElementById(prefix+'-week-selector');
+  if(+sel.value!==r.abrir&&[...sel.options].some(o=>+o.value===r.abrir)){sel.value=r.abrir;await onWeekChange(prefix);}
+};
+window.escribirInactivo=function(i){
+  const a=semanaVista.inactivos[i];
+  if(!a)return;
+  let num=a.wa.replace(/[^0-9]/g,'');
+  if(num.length===10)num='549'+num;
+  const msg=`Hola ${a.name.split(' ')[0]}! ¿Cómo venís con los entrenamientos? Si necesitás que ajustemos algo de la rutina, avisame.`;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');
+};
 
 let actividadVista=[];
 async function renderActividad(){
@@ -7147,6 +7271,7 @@ window.volverAAlumnosDesdeEdicion=function(){
   document.getElementById('itp-new').style.display='inline-block';
   document.getElementById('btn-volver-alumnos').style.display='none';
   document.getElementById('view-planes').classList.remove('active','as-modal');
+  if(document.getElementById('panel-semana').style.display!=='none')renderSemana();
 };
 
 window.abrirCargarComoBaseEnEdicion=function(){

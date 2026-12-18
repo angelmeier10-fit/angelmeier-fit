@@ -353,4 +353,10 @@ El login de la CLI funciona (arreglado 2026-07-13 actualizando `firebase-tools`)
 - [x] Fecha de inicio sugerida: próximo lunes al asignar un plan
 - [x] Guardar un cliente individual no cambia su semana de inicio
 - [x] Prueba en node de la lógica de semanas
-- [ ] Probar en la app real y desplegar
+- [x] Desplegado el 2026-12-18 (falta probar con la cuenta del entrenador)
+
+# Pantalla "Esta semana" (2026-12-18)
+- [x] Pestaña inicial del panel: "Cargar rutina" (duplicadas, vacías, última semana) y "No están entrenando" (7 días o más)
+- [x] Botones: abrir la rutina, WhatsApp con mensaje armado, ver ficha
+- [x] Prueba en node con casos de ejemplo y captura a 500px
+- [x] Desplegada el 2026-12-18 (falta probar con la cuenta del entrenador)
