@@ -360,3 +360,9 @@ El login de la CLI funciona (arreglado 2026-07-13 actualizando `firebase-tools`)
 - [x] Botones: abrir la rutina, WhatsApp con mensaje armado, ver ficha
 - [x] Prueba en node con casos de ejemplo y captura a 500px
 - [x] Desplegada el 2026-12-18 (falta probar con la cuenta del entrenador)
+
+## Grupos "Te escribieron" y "Por vencer" (2026-12-18)
+- [x] Notas de los últimos 7 días, con WhatsApp y "Listo" (se guarda por dispositivo)
+- [x] Vencimientos de 7 días atrás a 7 adelante, uno por persona
+- [x] Prueba en node con casos de ejemplo y captura a 500px
+- [x] Publicado el 2026-12-18 (falta probar con la cuenta del entrenador)

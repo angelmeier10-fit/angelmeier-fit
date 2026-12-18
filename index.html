@@ -6551,8 +6551,29 @@ function diasSinEntrenar(last,starts,today){
   const dias=Math.round((today-ref)/86400000);
   return dias>=7?dias:null;
 }
+// Vencimiento de la persona si cae entre 7 días atrás y 7 adelante, o null.
+// Manda la cuenta; sin cuenta, el programa que vence último. `dias` negativo =
+// ya venció. Con cuenta o plan, el acceso se corta el mismo día de la fecha.
+function vencimientoCercano(programs,today){
+  const sub=programs.find(p=>p.type==='subscription')?.sub;
+  let exp='',corteMismoDia=true;
+  if(sub){
+    if(sub.status!=='active'||sub.activo===false)return null;
+    exp=sub.expiry||'';
+  }else for(const p of programs){
+    const x=p.type==='group'?p.member:p.client;
+    if(p.type==='group'&&x.status!=='active')continue;
+    if(!x.expiry||x.payStatus==='free')return null;
+    if(x.expiry>exp){exp=x.expiry;corteMismoDia=p.type==='group'}
+  }
+  if(!exp)return null;
+  const dias=Math.round((new Date(exp+'T00:00:00')-today)/86400000);
+  return Math.abs(dias)<=7?{exp,dias,vencido:dias<0||(dias===0&&corteMismoDia)}:null;
+}
+const notaRespondidaId=n=>`resp:${n.name}:${n.date}|${n.text.slice(0,40)}`;
 function pendientesSemana(alumnos,today){
-  const rutinas=new Map(),inactivos=[];
+  const rutinas=new Map(),inactivos=[],vencen=[],notas=[];
+  const respondidas=new Set(getDismissedNotifs());
   const vigente=exp=>!exp||new Date(exp+'T00:00:00')>=today;
   const sumar=(key,base,r,name)=>{
     if(!r)return;
@@ -6564,11 +6585,19 @@ function pendientesSemana(alumnos,today){
   alumnos.forEach(a=>{
     // Si tiene cuenta, el acceso es de la persona y no de cada plan.
     const sub=a.programs.find(p=>p.type==='subscription')?.sub;
+    const wa=sub?.whatsapp||a.programs.find(p=>p.client?.whatsapp)?.client.whatsapp||'';
+    const v=vencimientoCercano(a.programs,today);
+    if(v)vencen.push({name:a.name,wa,...v});
+    a.notas.forEach(n=>{
+      const dias=n.fecha?Math.round((today-n.fecha)/86400000):-1;
+      const nota={...n,name:a.name,wa,dias};
+      if(dias>=0&&dias<=7&&!respondidas.has(notaRespondidaId(nota)))notas.push(nota);
+    });
     if(sub?estadoAccesoAlumno(sub).clave!=='activo':!a.activo)return;
-    const starts=[];let wa=sub?.whatsapp||'';
+    const starts=[];
     a.programs.forEach(p=>{
       if(p.type==='personal'){
-        const c=p.client;wa||=c.whatsapp||'';
+        const c=p.client;
         if(!vigente(c.expiry))return;
         starts.push(c.startDate);
         if(c.startDate&&Object.keys(c.weeks||{}).length)sumar('c:'+c.id,{tipo:'cliente',id:c.id,plan:c.routineName||'Plan personalizado'},rutinaPendiente(c.weeks,c.repeatLast,clientWeekTimeline(c).pop(),true,today),a.name);
@@ -6586,9 +6615,11 @@ function pendientesSemana(alumnos,today){
     if(dias!==null)inactivos.push({name:a.name,dias,nunca:!a.last,wa});
   });
   return{rutinas:[...rutinas.values()].sort((x,y)=>y.urgente-x.urgente||x.names[0].localeCompare(y.names[0])),
-    inactivos:inactivos.sort((x,y)=>y.dias-x.dias)};
+    inactivos:inactivos.sort((x,y)=>y.dias-x.dias),
+    vencen:vencen.sort((x,y)=>x.dias-y.dias),
+    notas:notas.sort((x,y)=>x.dias-y.dias)};
 }
-let semanaVista={rutinas:[],inactivos:[]};
+let semanaVista={rutinas:[],inactivos:[],vencen:[],notas:[]};
 let semanaReq=0;
 async function renderSemana(){
   const el=document.getElementById('panel-semana');
@@ -6604,25 +6635,41 @@ async function renderSemana(){
     if(req===semanaReq)el.innerHTML='<div class="card">⚠️ No se pudo cargar. <button class="btn bg2 sm" onclick="renderSemana()">🔄 Reintentar</button></div>';
     return;
   }
-  const{rutinas,inactivos}=semanaVista;
+  pintarSemana();
+}
+function pintarSemana(){
+  const el=document.getElementById('panel-semana');
+  const{rutinas,inactivos,vencen,notas}=semanaVista;
   const fila=(color,titulo,detalle,botones)=>`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bd)">
       <span style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></span>
-      <div style="flex:1;min-width:150px"><div style="font-size:.88rem;font-weight:600">${escHtml(titulo)}</div><div style="font-size:.78rem;color:var(--mu)">${escHtml(detalle)}</div></div>
+      <div style="flex:1;min-width:150px"><div style="font-size:.88rem;font-weight:600">${escHtml(titulo)}</div><div style="font-size:.78rem;color:var(--mu);white-space:pre-wrap;overflow-wrap:anywhere">${escHtml(detalle)}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${botones}</div>
     </div>`;
   const quien=n=>n.length<=3?n.join(', '):`${n.slice(0,3).join(', ')} y ${n.length-3} más`;
   const rutHtml=rutinas.map((r,i)=>fila(r.urgente?'var(--rd)':'var(--yw)',r.tipo==='grupal'?r.plan:r.names[0],
     r.tipo==='grupal'?`${r.txt} · ${quien(r.names)}`:r.txt,`<button class="btn bp xs" onclick="abrirRutinaSemana(${i})">✏️ Abrir rutina</button>`)).join('');
+  const contacto=(grupo,i)=>`<button class="btn bgr xs" onclick="escribirSemana('${grupo}',${i})">💬 WhatsApp</button><button class="btn bg2 xs" onclick="abrirFichaSemana('${grupo}',${i})">Ver ficha</button>`;
   const inaHtml=inactivos.map((a,i)=>fila(a.dias>=14?'var(--rd)':'var(--yw)',a.name,
     a.nunca?`Nunca registró · arrancó hace ${a.dias} días`:`Hace ${a.dias} días que no registra`,
-    `<button class="btn bgr xs" onclick="escribirInactivo(${i})">💬 WhatsApp</button><button class="btn bg2 xs" onclick="abrirFichaAlumno(semanaNombre(${i}))">Ver ficha</button>`)).join('');
+    contacto('inactivos',i))).join('');
+  const venHtml=vencen.map((a,i)=>fila(a.vencido?'var(--rd)':'var(--yw)',a.name,venceTxt(a),contacto('vencen',i))).join('');
+  const notHtml=notas.map((n,i)=>fila('var(--ac2)',n.name,
+    `${n.dias===0?'Hoy':n.dias===1?'Ayer':`Hace ${n.dias} días`}${n.ejercicio?' · en un ejercicio':''}\n${n.text}`,
+    `${contacto('notas',i)}<button class="btn bg2 xs" onclick="notaLista(${i})">✓ Listo</button>`)).join('');
   const nada=txt=>`<div style="font-size:.85rem;color:var(--mu)">✅ ${txt}</div>`;
   el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn bg2 sm" onclick="renderSemana()">🔄 Actualizar</button></div>
     <div class="card"><h2>📝 Cargar rutina${rutinas.length?` (${rutinas.length})`:''}</h2>${rutHtml||nada('Todas las rutinas están al día.')}</div>
+    <div class="card"><h2>💬 Te escribieron${notas.length?` (${notas.length})`:''}</h2>${notHtml||nada('No hay notas sin responder de los últimos 7 días.')}</div>
+    <div class="card"><h2>⏰ Por vencer${vencen.length?` (${vencen.length})`:''}</h2>${venHtml||nada('Nadie vence en los próximos 7 días.')}</div>
     <div class="card"><h2>😴 No están entrenando${inactivos.length?` (${inactivos.length})`:''}</h2>${inaHtml||nada('Nadie lleva 7 días o más sin registrar.')}</div>`;
 }
 window.renderSemana=renderSemana;
-window.semanaNombre=i=>semanaVista.inactivos[i]?.name||'';
+window.abrirFichaSemana=(grupo,i)=>{const a=semanaVista[grupo][i];if(a)abrirFichaAlumno(a.name)};
+const fechaCorta=exp=>exp.split('-').reverse().slice(0,2).map(Number).join('/');
+function venceTxt({exp,dias,vencido}){
+  const cuando=dias===0?'hoy':dias===1?'mañana':dias===-1?'ayer':dias>0?`en ${dias} días`:`hace ${-dias} días`;
+  return`${vencido?'Venció':'Vence'} ${cuando} (${fechaCorta(exp)})`;
+}
 window.abrirRutinaSemana=async function(i){
   const r=semanaVista.rutinas[i];
   if(!r)return;
@@ -6633,12 +6680,27 @@ window.abrirRutinaSemana=async function(i){
   const sel=document.getElementById(prefix+'-week-selector');
   if(+sel.value!==r.abrir&&[...sel.options].some(o=>+o.value===r.abrir)){sel.value=r.abrir;await onWeekChange(prefix);}
 };
-window.escribirInactivo=function(i){
-  const a=semanaVista.inactivos[i];
+// "Listo" saca la nota de acá y también de la campana.
+window.notaLista=function(i){
+  const n=semanaVista.notas[i];
+  if(!n)return;
+  const campana=notifId({tipo:'nota',alumno:n.name,nota:n.date+'|'+n.text.slice(0,40)});
+  dismissNotif(notaRespondidaId(n));
+  dismissNotif(campana);
+  notifications=notifications.filter(x=>notifId(x)!==campana);
+  renderNotifBadge();
+  semanaVista.notas.splice(i,1);
+  pintarSemana();
+};
+window.escribirSemana=function(grupo,i){
+  const a=semanaVista[grupo][i];
   if(!a)return;
   let num=a.wa.replace(/[^0-9]/g,'');
   if(num.length===10)num='549'+num;
-  const msg=`Hola ${a.name.split(' ')[0]}! ¿Cómo venís con los entrenamientos? Si necesitás que ajustemos algo de la rutina, avisame.`;
+  const hola=`Hola ${a.name.split(' ')[0]}! `;
+  const msg=hola+(grupo==='notas'?`Vi la nota que dejaste en la app: "${a.text}". `
+    :grupo==='vencen'?`Te aviso que tu plan ${a.vencido?'venció':'vence'} el ${fechaCorta(a.exp)}. ¿Lo renovamos así seguís entrenando?`
+    :'¿Cómo venís con los entrenamientos? Si necesitás que ajustemos algo de la rutina, avisame.');
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');
 };
 
