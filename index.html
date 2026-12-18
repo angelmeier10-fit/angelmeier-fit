@@ -734,7 +734,7 @@ setTimeout(()=>{
         <div class="fg"><label>Total de semanas (macrociclo)</label><input id="nc-totalweeks" type="number" value="12" min="1" max="52"></div>
         <div class="fg"><label>Semanas por mesociclo</label><input id="nc-mesoweeks" type="number" value="4" min="1" max="12"></div>
         <div class="fg"><label>Semana actual (manual, opcional)</label><input id="nc-currentweek" type="number" min="1" placeholder="Ej: 3"></div>
-        <div class="fg"><label>Al terminar la última semana</label><select id="nc-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Repetir la última semana</option></select></div>
+        <div class="fg"><label>Al terminar la última semana</label><select id="nc-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Duplicar la última semana hasta cargar otra</option></select></div>
       </div></div>
     </div>
     <div class="card" style="margin-bottom:10px;padding:14px 16px">
@@ -798,7 +798,7 @@ setTimeout(()=>{
         <div class="fg"><label>Total de semanas (macrociclo)</label><input id="ec-totalweeks" type="number" value="12"></div>
         <div class="fg"><label>Semanas por mesociclo</label><input id="ec-mesoweeks" type="number" value="4"></div>
         <div class="fg"><label>Semana actual (manual)</label><input id="ec-currentweek" type="number" min="1" placeholder="Ej: 3"></div>
-        <div class="fg"><label>Al terminar la última semana</label><select id="ec-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Repetir la última semana</option></select></div>
+        <div class="fg"><label>Al terminar la última semana</label><select id="ec-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Duplicar la última semana hasta cargar otra</option></select></div>
       </div></div>
     </div>
     <div class="card" id="ec-seg-card">
@@ -816,7 +816,7 @@ setTimeout(()=>{
         </div>
         <div class="fg" style="margin:0"><label>Vencimiento</label><input type="date" id="ec-addplan-exp"></div>
         <div class="fg" id="ec-addplan-week-wrap" style="margin:0;display:none"><label>Empieza en semana</label><select id="ec-addplan-week"></select></div>
-        <div class="fg" style="margin:0"><label>¿Cuándo arranca? (vacío = hoy)</label><input type="date" id="ec-addplan-start"></div>
+        <div class="fg" style="margin:0"><label>¿Cuándo arranca? (vacío = próximo lunes)</label><input type="date" id="ec-addplan-start"></div>
         <button class="btn bp" onclick="addClientToGroupPlan()">Agregar</button>
       </div>
     </div>
@@ -1059,7 +1059,7 @@ setTimeout(()=>{
         <div class="fg"><label>Categoría</label><input id="np-cat" placeholder="Ej: Glúteos, Postural, Cardio..."></div>
         <div class="fg"><label>Total de semanas (macrociclo)</label><input id="np-totalweeks" type="number" value="12" min="1" max="52"></div>
         <div class="fg"><label>Semanas por mesociclo</label><input id="np-mesoweeks" type="number" value="4" min="1" max="12"></div>
-        <div class="fg"><label>Al terminar la última semana</label><select id="np-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Repetir la última semana</option></select></div>
+        <div class="fg"><label>Al terminar la última semana</label><select id="np-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Duplicar la última semana hasta cargar otra</option></select></div>
         <div class="fg full"><label>Cantidad de días de entrenamiento</label><input id="np-days" type="number" value="3" min="1" max="14"></div>
         <div class="fg full"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="np-private" style="width:auto"> 🔒 Plan privado (solo alumnos con suscripción activa, no accesible por link público)</label></div>
         <div class="fg full"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="np-continuo" style="width:auto"> 🔥 Desafío continuo (mostrar todos los días seguidos al alumno, sin separar por semanas)</label></div>
@@ -1117,7 +1117,7 @@ setTimeout(()=>{
         <div class="fg"><label>Categoría</label><input id="ep-cat"></div>
         <div class="fg"><label>Total de semanas (macrociclo)</label><input id="ep-totalweeks" type="number" min="1" max="52"></div>
         <div class="fg"><label>Semanas por mesociclo</label><input id="ep-mesoweeks" type="number" min="1" max="12"></div>
-        <div class="fg"><label>Al terminar la última semana</label><select id="ep-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Repetir la última semana</option></select></div>
+        <div class="fg"><label>Al terminar la última semana</label><select id="ep-endmode"><option value="loop">Volver a la semana 1</option><option value="repeat">Duplicar la última semana hasta cargar otra</option></select></div>
         <div class="fg full"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ep-private" style="width:auto"> 🔒 Plan privado (solo alumnos con suscripción activa, no accesible por link público)</label></div>
         <div class="fg full"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="ep-continuo" style="width:auto"> 🔥 Desafío continuo (mostrar todos los días seguidos al alumno, sin separar por semanas)</label></div>
         <input type="hidden" id="ep-days">
@@ -1175,7 +1175,7 @@ setTimeout(()=>{
           </div>
         </div>
         <div class="fg" id="nm-startweek-wrap" style="display:none"><label>¿En qué semana arranca?</label><select id="nm-startweek"></select></div>
-        <div class="fg"><label>¿Cuándo arranca? (vacío = hoy)</label><input id="nm-startdate" type="date"></div>
+        <div class="fg"><label>¿Cuándo arranca? (vacío = próximo lunes)</label><input id="nm-startdate" type="date"></div>
       </div>
       <div class="fg full" style="margin-top:10px">
         <label>También agregar a estos planes</label>
@@ -2852,7 +2852,7 @@ window.onWeekChange=async function(prefix){
   let newWeek=sel.value;
   if(newWeek==='__new__'){
     const weekNums=Object.keys(data).map(Number);
-    const suggested=Math.max(...weekNums)+1;
+    const suggested=suggestedNewWeek(prefix,weekNums);
     const picked=await promptWeekNumber('Número para la nueva semana:',suggested,weekNums);
     if(picked==null){sel.value=curWeek;return} // canceló: no crear nada, volver a la semana actual
     newWeek=picked;
@@ -2873,6 +2873,24 @@ window.onWeekChange=async function(prefix){
 // y que no choque con una semana ya existente (excepto la propia, si se le
 // pasa excludeCurrent). Devuelve null si el usuario cancela o insiste en un
 // valor inválido tras el aviso.
+// Número para una semana nueva. Si es el plan de una sola persona y está viendo
+// un duplicado, sigue la numeración que ve esa persona (va por la 5 → la 6).
+function suggestedNewWeek(prefix,weekNums){
+  const next=Math.max(...weekNums)+1;
+  if(document.getElementById(prefix+'-endmode')?.value!=='repeat')return next;
+  const weeks=Object.fromEntries(weekNums.map(n=>[n,[]]));
+  let cur=null;
+  if(prefix==='ec'){
+    const c=clients.find(cl=>cl.id===editingId);
+    if(c?.startDate)cur=clientWeekTimeline({...c,weeks,repeatLast:true}).pop();
+  }else if(prefix==='ep'&&editingPersonalPlan){
+    const plan=planes.find(p=>p.id===editingPlanId);
+    const sub=alumnosUniCache.flatMap(a=>a.programs).find(p=>p.type==='subscription'&&p.sub.planId===editingPlanId)?.sub;
+    const who=plan?.members?.[0]||(sub&&{startWeek:sub.startWeek||1,startDate:sub.startDate});
+    if(who?.startDate)cur=memberWeekView({weeks,repeatLast:true},{startWeek:who.startWeek,startDate:who.startDate}).cur;
+  }
+  return cur?Math.max(next,weekDisp(cur)+1):next;
+}
 async function promptWeekNumber(message,suggested,existingNums,excludeCurrent){
   const taken=excludeCurrent!=null?existingNums.filter(n=>n!==excludeCurrent):existingNums;
   const raw=await uiPrompt(message,String(suggested));
@@ -2981,7 +2999,7 @@ window.duplicateWeek=function(prefix){
   data[curWeek]=collectDays(containerId,curCount);
 
   const weekNums=Object.keys(data).map(Number);
-  const newWeek=Math.max(...weekNums)+1;
+  const newWeek=suggestedNewWeek(prefix,weekNums);
   data[newWeek]=JSON.parse(JSON.stringify(data[curWeek])); // full deep copy
 
   store.setCur(newWeek);
@@ -4253,7 +4271,10 @@ async function updateClient(opts={}){
   const ecCount=parseInt(document.getElementById('ec-days').value)||4;
   ecWeeklyData[ecCurrentWeek]=collectDays('edit-days-container',ecCount);
   c.weeks=ecWeeklyData;
-  c.activeWeek=ecCurrentWeek;
+  // Con fecha de inicio, activeWeek es la semana en que arrancó: la pestaña
+  // abierta en el editor no la tiene que cambiar. renderCV la pisa en memoria.
+  const start=cvWeekInfo[c.id]?.startWeek??c.activeWeek;
+  c.activeWeek=c.startDate?(ecWeeklyData[start]?start:Math.min(...Object.keys(ecWeeklyData).map(Number))):ecCurrentWeek;
   c.days=ecWeeklyData[ecCurrentWeek];
   if(maxWeekNum(c.weeks)>c.totalWeeks){
     c.totalWeeks=maxWeekNum(c.weeks);
@@ -4325,6 +4346,7 @@ function openEdit(id){
   document.getElementById('ec-paid').value=c.payStatus||'free';
   document.getElementById('ec-expiry').value=c.expiry||'';
   document.getElementById('ec-endmode').value=c.repeatLast?'repeat':'loop';
+  document.getElementById('ec-startdate').value=c.startDate||'';
   // Setup weekly routine data - migrate old single-week clients automatically
   if(c.weeks&&Object.keys(c.weeks).length){
     ecWeeklyData=JSON.parse(JSON.stringify(c.weeks));
@@ -4408,10 +4430,10 @@ async function renderCV(clientId){
   const c=clients.find(cl=>cl.id===clientId);if(!c)return;
   // Se calcula antes de pisar activeWeek, que en el doc es la semana de inicio.
   // Va en un mapa aparte (no en c) porque hay saves que suben el cliente entero.
-  const timeline=withRecordedWeeks(clientWeekTimeline(c),c.progress,Object.keys(c.weeks||{}).map(Number));
+  const timeline=withRecordedWeeks(clientWeekTimeline(c),c.progress,Object.keys(c.weeks||{}).map(Number),c.repeatLast);
   const curWk=timeline[timeline.length-1];
   const viewWk=timeline.find(w=>w.key===weekViewState[clientId])||curWk;
-  const wi=cvWeekInfo[clientId]={timeline,view:viewWk,curKey:curWk.key,key:viewWk.key,readOnly:viewWk!==curWk};
+  const wi=cvWeekInfo[clientId]={timeline,view:viewWk,curKey:curWk.key,key:viewWk.key,readOnly:viewWk!==curWk,startWeek:c.activeWeek};
   if(c.weeks?.[viewWk.num]){
     c.activeWeek=viewWk.num;
     c.days=JSON.parse(JSON.stringify(c.weeks[viewWk.num]));
@@ -4604,7 +4626,9 @@ function getNextDayInfo(c,week){
   if(c.weeks&&c.activeWeek){
     const sortedWeeks=Object.keys(c.weeks).map(Number).sort((a,b)=>a-b);
     const nextWeek=sortedWeeks.find(w=>w>c.activeWeek);
-    if(nextWeek&&c.weeks[nextWeek]?.length)return{dayIdx:0,days:c.weeks[nextWeek],weekNum:nextWeek};
+    const view=cvWeekInfo[c.id]?.view;
+    const gap=c.repeatLast&&view&&nextWeek!==weekDisp(view)+1;
+    if(nextWeek&&!gap&&c.weeks[nextWeek]?.length)return{dayIdx:0,days:c.weeks[nextWeek],weekNum:nextWeek};
   }
   return{dayIdx:0,days:days,weekNum:null};
 }
@@ -6088,8 +6112,9 @@ async function renderProgramaUnificadoHtml(prog,cats,hasSubscription){
     const waLink=c.whatsapp?`<a href="https://wa.me/${c.whatsapp}" target="_blank" style="font-size:.72rem;color:#25D366;text-decoration:none">💬 ${c.whatsapp}</a>`:'';
     const mpLink=c.mpLink?`<a href="${c.mpLink}" target="_blank" style="font-size:.72rem;color:#009EE3;text-decoration:none">💳 Link MP</a>`:'';
     const weekNumsC=hasWeeks?Object.keys(c.weeks).map(Number).sort((a,b)=>a-b):[];
-    const mwC=macroWeekInfo(c,wk);
-    const weekBadge=hasWeeks?`<span class="badge bgr2">Semana ${mwC?mwC.currentWeek:wk} de ${mwC?mwC.totalWeeks:weekNumsC.length}</span>${planEndBadge(clientWeekTimeline(c).slice(-1)[0],c.repeatLast)}`:'';
+    const curC=clientWeekTimeline(c).slice(-1)[0];
+    const mwC=macroWeekInfo(c,weekDisp(curC));
+    const weekBadge=hasWeeks?`<span class="badge bgr2">Semana ${mwC?mwC.currentWeek:weekDisp(curC)}${mwC?` de ${mwC.totalWeeks}`:curC.rep?'':` de ${weekNumsC.length}`}</span>${planEndBadge(curC,c.repeatLast,c.weeks)}`:'';
     const weekSelectHtml=weekNumsC.length>1?`<select id="cli-changeweek-${c.id}" style="width:auto;font-size:.78rem">${weekNumsC.map(w=>`<option value="${w}"${w===wk?' selected':''}>Semana ${w}</option>`).join('')}</select>${startDateInputHTML(`cli-start-${c.id}`)}
     <button class="btn bg2 xs" onclick="cambiarSemanaCliente('${c.id}')">📅 Cambiar semana</button>`:'';
     return`<div style="padding:8px 0;border-bottom:1px solid var(--bd)">
@@ -6110,12 +6135,12 @@ async function renderProgramaUnificadoHtml(prog,cats,hasSubscription){
     const{plan,member:m}=prog;
     await loadPlanProgreso(plan);
     const days=getMemberPlanDays(plan,m);
-    const memberWeek=getMemberCurrentWeekNum(plan,m)||1;
     const{exerciseLogs,notes}=buildProgressSummary(m.progress||{},days,`${plan.id}-${m.id}`,getMemberCurrentWeekKey(plan,m));
     const progressHtml=renderProgressDetailBlock(`${plan.id}-${m.id}`,exerciseLogs,days,notes)||'<div style="font-size:.78rem;color:var(--mu)">Sin registros todavía.</div>';
     const weekNumsG=planWeekNums(plan);
-    const mwG=macroWeekInfo(plan,memberWeek);
-    const weekBadgeG=plan.continuo?`<span class="badge bgr2">🔥 ${days.length} días</span>`:weekNumsG.length?`<span class="badge bgr2">Semana ${mwG?mwG.currentWeek:memberWeek} de ${mwG?mwG.totalWeeks:weekNumsG.length}</span>${planEndBadge(memberWeekView(plan,m).cur,plan.repeatLast)}`:'';
+    const curG=memberWeekView(plan,m).cur;
+    const mwG=macroWeekInfo(plan,weekDisp(curG));
+    const weekBadgeG=plan.continuo?`<span class="badge bgr2">🔥 ${days.length} días</span>`:weekNumsG.length?`<span class="badge bgr2">Semana ${mwG?mwG.currentWeek:weekDisp(curG)}${mwG?` de ${mwG.totalWeeks}`:curG.rep?'':` de ${weekNumsG.length}`}</span>${planEndBadge(memberWeekView(plan,m).cur,plan.repeatLast,plan.weeks)}`:'';
     const weekSelectHtmlG=(!plan.continuo&&weekNumsG.length>1)?`<select id="mw-week-${m.id}" style="width:auto;font-size:.78rem">${weekNumsG.map(w=>`<option value="${w}"${w===m.startWeek?' selected':''}>Semana ${w}</option>`).join('')}</select>${startDateInputHTML(`mw-start-${m.id}`)}
     <button class="btn bg2 xs" onclick="cambiarSemanaMiembro('${plan.id}','${m.id}')">📅 Cambiar semana</button>`:'';
     // El acceso/vencimiento de este alumno se controla en un solo lugar (el
@@ -6212,8 +6237,9 @@ async function renderProgramaUnificadoHtml(prog,cats,hasSubscription){
     return`<select id="susc-changeweek-${uid}" style="width:auto;font-size:.78rem">${weekNums.map(w=>`<option value="${w}"${w===s.startWeek?' selected':''}>Semana ${w}</option>`).join('')}</select>${startDateInputHTML(`susc-start-${uid}`)}
     <button class="btn bg2 xs" onclick="cambiarSemanaAlumno('${uid}')">📅 Cambiar semana</button>`;
   })():'';
-  const mwS=planData?macroWeekInfo(planData,subWeek):null;
-  const weekBadgeS=(planData&&s.categoria!=='global')?(planData.continuo?`<span class="badge bgr2">🔥 ${days.length} días</span>`:`<span class="badge bgr2">Semana ${mwS?mwS.currentWeek:subWeek} de ${mwS?mwS.totalWeeks:planWeekNums(planData).length}</span>${planEndBadge(memberWeekView(planData,{startWeek:s.startWeek||1,startDate:s.startDate||''}).cur,planData.repeatLast)}`):'';
+  const curS=planData?memberWeekView(planData,{startWeek:s.startWeek||1,startDate:s.startDate||''}).cur:null;
+  const mwS=curS?macroWeekInfo(planData,weekDisp(curS)):null;
+  const weekBadgeS=(planData&&s.categoria!=='global')?(planData.continuo?`<span class="badge bgr2">🔥 ${days.length} días</span>`:`<span class="badge bgr2">Semana ${mwS?mwS.currentWeek:weekDisp(curS)}${mwS?` de ${mwS.totalWeeks}`:curS.rep?'':` de ${planWeekNums(planData).length}`}</span>${planEndBadge(curS,planData.repeatLast,planData.weeks)}`):'';
   const editarPlanBtn=(s.categoria==='__personal__'&&s.planId)?`<button class="btn bpu xs" onclick="irAEditarPlanPersonal('${s.planId}')">✏️ Editar su plan</button>
     <button class="btn bd2 xs" onclick="borrarPlanSuscriptor('${uid}','${s.planId}')">🗑️ Borrar plan</button>`:'';
   const catTxt=s.categoria==='__personal__'?'🎯 Plan personalizado':(catLabel[s.categoria]||s.categoria||'—');
@@ -6566,7 +6592,7 @@ async function renderAlumnosUnificado(searchTerm){
           </select>
           ${hasSubscription?'':`<div class="fg" style="margin:0"><label style="font-size:.68rem">Vencimiento</label><input type="date" id="uni-addexp-${ai}" style="font-size:.8rem"></div>`}
           <div class="fg" id="uni-addweek-wrap-${ai}" style="margin:0;display:none"><label style="font-size:.68rem">Empieza en semana</label><select id="uni-addweek-${ai}" style="font-size:.8rem"></select></div>
-          <div class="fg" style="margin:0"><label style="font-size:.68rem">¿Cuándo arranca?</label><input type="date" id="uni-addstart-${ai}" value="${defaultStartDate()}" style="font-size:.8rem"></div>
+          <div class="fg" style="margin:0"><label style="font-size:.68rem">¿Cuándo arranca?</label><input type="date" id="uni-addstart-${ai}" value="${nextMondayDate()}" style="font-size:.8rem"></div>
           <button class="btn bp xs" onclick="addUniAlumnoToPlan(${ai})">Agregar</button>
         </div>
       </div>`:'';
@@ -6687,7 +6713,7 @@ window.crearPlanPersonalAdicional=async function(ai){
   if(!subProg)return;
   const planId=await crearPlanPersonalVacio(a.name||a.email);
   const plan=planes.find(p=>p.id===planId);
-  plan.members=[{id:subProg.uid,name:a.name,email:a.email,status:'active',expiry:'',addedAt:new Date().toLocaleDateString('es-AR'),startDate:defaultStartDate(),startWeek:1}];
+  plan.members=[{id:subProg.uid,name:a.name,email:a.email,status:'active',expiry:'',addedAt:new Date().toLocaleDateString('es-AR'),startDate:nextMondayDate(),startWeek:1}];
   await setDoc(doc(db,'planes',planId),plan);
   await updateDoc(doc(db,'subscribers',subProg.uid),{extraPlanIds:arrayUnion(planId)});
   toast('✅ Plan personalizado creado');
@@ -6725,7 +6751,7 @@ function renderEcAddPlanOptions(){
   form.style.display='flex';none.style.display='none';
   sel.innerHTML='<option value="">Elegir plan…</option>'+available.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
   document.getElementById('ec-addplan-exp').value='';
-  document.getElementById('ec-addplan-start').value='';
+  document.getElementById('ec-addplan-start').value=nextMondayDate();
   document.getElementById('ec-addplan-week-wrap').style.display='none';
 }
 
@@ -7298,6 +7324,7 @@ function openMembers(planId){
       <input type="checkbox" value="${p.id}" style="accent-color:var(--ac)"> ${p.name}
     </label>`).join('');
   renderStartWeekSelect('nm-startweek',plan);
+  document.getElementById('nm-startdate').value=nextMondayDate();
   renderExistingMembersSelect();
   document.getElementById('itp-members').style.display='inline-block';
   document.getElementById('itp-macro').style.display='inline-block';
@@ -7385,10 +7412,16 @@ function renderStartWeekSelect(selectId,plan){
 // Fecha local: toISOString es UTC y en Argentina después de las 21 h da el día siguiente.
 function localISODate(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function defaultStartDate(){return localISODate(new Date())}
-// Fecha elegida en un input de "cuándo arranca la semana 1"; vacío = hoy.
-function pickedStartDate(id){return document.getElementById(id)?.value||defaultStartDate()}
+// Al asignar un plan: el próximo lunes (hoy, si es lunes). Con fecha futura el
+// alumno ya ve la rutina, pero la semana 1 no se consume antes de que empiece.
+function nextMondayDate(){const d=new Date();d.setDate(d.getDate()+(8-d.getDay())%7);return localISODate(d)}
+// Al cambiar de semana: de jueves a sábado, el próximo lunes, para que el
+// domingo no la dé por hecha; el resto de los días, hoy.
+function weekChangeDate(){return new Date().getDay()>=4?nextMondayDate():defaultStartDate()}
+// Fecha elegida en un input de "cuándo arranca la semana 1"; vacío = próximo lunes.
+function pickedStartDate(id){return document.getElementById(id)?.value||nextMondayDate()}
 function startDateInputHTML(id){
-  return`<span style="font-size:.74rem;color:var(--mu)">desde</span><input type="date" id="${id}" value="${defaultStartDate()}" title="Fecha de inicio de esa semana" style="width:auto;font-size:.78rem;padding:4px 6px">`;
+  return`<span style="font-size:.74rem;color:var(--mu)">desde</span><input type="date" id="${id}" value="${weekChangeDate()}" title="Fecha de inicio de esa semana" style="width:auto;font-size:.78rem;padding:4px 6px">`;
 }
 // Cantidad de domingos-calendario transcurridos entre startDateStr y hoy (alineado a semana calendario, no a franjas de 7 días desde la hora de alta)
 function sundayAlignedElapsedWeeks(startDateStr){
@@ -7410,7 +7443,7 @@ function getMemberCurrentWeekNum(plan,member){
   // días juntos, así que la "semana" queda fija para no correr las keys de
   // progreso (w{semana}-{día}-{bloque}) solas con el paso del tiempo.
   if(plan.continuo)return weekNums.includes(member?.startWeek)?member.startWeek:weekNums[0];
-  const startIdx=weekNums.includes(member?.startWeek)?weekNums.indexOf(member.startWeek):0;
+  const startIdx=startPos(weekNums,member?.startWeek,plan.repeatLast);
   const elapsedWeeks=sundayAlignedElapsedWeeks(member?.startDate);
   return weekAtPos(weekNums,startIdx+elapsedWeeks,plan.repeatLast).num;
 }
@@ -7420,24 +7453,36 @@ function getClientCurrentWeekNum(c){
   const weekNums=Object.keys(c.weeks||{}).map(Number).sort((a,b)=>a-b);
   if(!weekNums.length)return c.activeWeek||1;
   if(!c.startDate)return weekNums.includes(c.activeWeek)?c.activeWeek:weekNums[0];
-  const startIdx=weekNums.includes(c.activeWeek)?weekNums.indexOf(c.activeWeek):0;
+  const startIdx=startPos(weekNums,c.activeWeek,c.repeatLast);
   const elapsedWeeks=sundayAlignedElapsedWeeks(c.startDate);
   return weekAtPos(weekNums,startIdx+elapsedWeeks,c.repeatLast).num;
 }
+// Posición de la semana de inicio dentro del plan (ver weekAtPos).
+function startPos(weekNums,startWeek,repeatLast){
+  if(!weekNums.includes(startWeek))return 0;
+  return repeatLast?startWeek-weekNums[0]:weekNums.indexOf(startWeek);
+}
 // Semana en la posición `pos` de la línea de tiempo. Al pasarse de la última:
-// vuelve a la primera (ciclo nuevo) o, con repeatLast, repite la última; cada
-// repetición lleva su propio ciclo para que los registros queden aparte.
+// vuelve a la primera (ciclo nuevo) o, con repeatLast, duplica la última; cada
+// duplicado lleva su propio ciclo para que los registros queden aparte.
 // Aviso para el panel del profe: el alumno ya pasó la última semana cargada.
-function planEndBadge(cur,repeatLast){
+function planEndBadge(cur,repeatLast,weeks){
   if(!cur||!cur.cycle)return'';
-  return`<span class="badge" style="background:#fbbf2422;color:var(--yw)">⚠️ Plan terminado · ${repeatLast?`va por la semana ${weekDisp(cur)} (repite la ${cur.num}) · cargá la ${weekDisp(cur)}`:`volvió a empezar (vuelta ${cur.cycle+1})`}</span>`;
+  const next=weekDisp(cur)+1;
+  return`<span class="badge" style="background:#fbbf2422;color:var(--yw)">${repeatLast?`⧉ Duplicada de la ${cur.num} (solo lo ves vos) · ${weeks?.[next]?`la ${next} ya está cargada`:`cargá la ${next}`}`:`🔁 Terminó el plan y volvió a la semana 1 (vuelta ${cur.cycle+1})`}</span>`;
 }
 // Número que ve el alumno: las repeticiones de la última semana siguen la
 // numeración (12 → 13, 14...) para que no se note que es la misma.
 function weekDisp(w){return w.num+(w.rep||0)}
 function weekAtPos(weekNums,pos,repeatLast){
   const n=weekNums.length;
-  if(repeatLast&&pos>=n){const cycle=pos-n+1;return{num:weekNums[n-1],cycle,rep:cycle}}
+  // Duplicando, manda el número y no el orden: la semana que no está cargada usa
+  // la anterior que sí. Así, cargar la 6 no cambia lo que se ve en la 5.
+  if(repeatLast){
+    const target=weekNums[0]+pos;
+    const num=weekNums.filter(w=>w<=target).pop();const cycle=target-num;
+    return cycle?{num,cycle,rep:cycle}:{num,cycle:0};
+  }
   return{num:weekNums[pos%n],cycle:Math.floor(pos/n)};
 }
 
@@ -7447,8 +7492,7 @@ function weekAtPos(weekNums,pos,repeatLast){
 // c{ciclo} para no heredar los tildes del ciclo anterior.
 function weekTimeline(weekNums,startWeek,startDate,repeatLast){
   if(!weekNums.length)return[];
-  const n=weekNums.length;
-  const startIdx=weekNums.includes(startWeek)?weekNums.indexOf(startWeek):0;
+  const startIdx=startPos(weekNums,startWeek,repeatLast);
   const elapsed=sundayAlignedElapsedWeeks(startDate);
   const sunday=startDate?new Date(startDate+'T00:00:00'):null;
   if(sunday)sunday.setDate(sunday.getDate()-sunday.getDay());
@@ -7474,7 +7518,7 @@ function memberWeekView(plan,member,viewKey){
     const num=getMemberCurrentWeekNum(plan,member)||1;const w={num,cycle:0,key:String(num)};
     return{timeline:[w],cur:w,view:w,days:getMemberPlanDays(plan,member),readOnly:false};
   }
-  const timeline=withRecordedWeeks(weekTimeline(weekNums,member?.startWeek,member?.startDate,plan.repeatLast),member?.progress,weekNums);
+  const timeline=withRecordedWeeks(weekTimeline(weekNums,member?.startWeek,member?.startDate,plan.repeatLast),member?.progress,weekNums,plan.repeatLast);
   const cur=timeline[timeline.length-1];
   const view=timeline.find(w=>w.key===viewKey)||cur;
   return{timeline,cur,view,days:plan.weeks[view.num]||[],readOnly:view!==cur};
@@ -7483,7 +7527,7 @@ function getMemberCurrentWeekKey(plan,member){return memberWeekView(plan,member)
 // Semanas con registros que quedaron fuera de la línea de tiempo (pasa al usar
 // "Cambiar semana" o reasignar el plan, que reinician la fecha de inicio): se
 // suman al historial, sin fechas, para no perder lo que el alumno ya hizo.
-function withRecordedWeeks(timeline,progress,weekNums){
+function withRecordedWeeks(timeline,progress,weekNums,repeatLast){
   const have=new Set(timeline.map(w=>w.key));const extra={};
   for(const k in progress||{}){
     const v=progress[k];
@@ -7493,6 +7537,8 @@ function withRecordedWeeks(timeline,progress,weekNums){
     const num=+m[1],cycle=+(m[2]||0),key=cycle?`${num}c${cycle}`:String(num);
     if(have.has(key)||!weekNums.includes(num))continue;
     extra[key]={num,cycle,key,from:null};
+    // Duplicado que después se reemplazó cargando esa semana: conserva su número.
+    if(repeatLast&&cycle&&weekNums.includes(num+cycle)&&!weekNums.some(w=>w>num&&w<num+cycle))extra[key].rep=cycle;
   }
   const ex=Object.values(extra).sort((x,y)=>x.cycle-y.cycle||x.num-y.num);
   return ex.length?[...ex,...timeline]:timeline;
@@ -7590,7 +7636,7 @@ function getMemberWeekMesoInfo(plan,member){
   const inMacro=macroWeekInfo(plan,weekNum);
   if(inMacro)return inMacro;
   const mesoWeeks=plan.mesoWeeks||4;
-  const totalWeeks=Math.max(plan.totalWeeks||planWeekNums(plan).length||1,maxWeekNum(plan.weeks));
+  const totalWeeks=Math.max(plan.totalWeeks||planWeekNums(plan).length||1,maxWeekNum(plan.weeks),weekNum);
   const mesoNum=Math.ceil(weekNum/mesoWeeks);
   const totalMesos=Math.ceil(totalWeeks/mesoWeeks);
   return{currentWeek:weekNum,totalWeeks,mesoNum,totalMesos};
@@ -7648,7 +7694,7 @@ async function renderMembersList(planId){
       return`<div class="member-row">
         <div class="member-av">${m.name.charAt(0).toUpperCase()}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-weight:600;font-size:.86rem">${m.name} ${statusBadge}${(()=>{if(plan.continuo)return'';if(!plan.weeks||!m.startDate)return'';const info=getMemberWeekMesoInfo(plan,m);return` <span class="badge" style="background:var(--ac)22;color:var(--ac2)">🗓️ Sem ${info.currentWeek}/${info.totalWeeks} · Meso ${info.mesoNum}/${info.totalMesos}</span> ${planEndBadge(memberWeekView(plan,m).cur,plan.repeatLast)}`;})()}</div>
+          <div style="font-weight:600;font-size:.86rem">${m.name} ${statusBadge}${(()=>{if(plan.continuo)return'';if(!plan.weeks||!m.startDate)return'';const info=getMemberWeekMesoInfo(plan,m);return` <span class="badge" style="background:var(--ac)22;color:var(--ac2)">🗓️ Sem ${info.currentWeek}/${info.totalWeeks} · Meso ${info.mesoNum}/${info.totalMesos}</span> ${planEndBadge(memberWeekView(plan,m).cur,plan.repeatLast,plan.weeks)}`;})()}</div>
           <div style="font-size:.72rem;color:var(--mu)">${m.email||''} ${m.expiry?'· Vence: '+new Date(m.expiry+'T00:00:00').toLocaleDateString('es-AR'):''}</div>
           <div style="font-size:.7rem;color:var(--ac2);word-break:break-all;margin-top:2px">${link}</div>
         </div>
@@ -7692,6 +7738,7 @@ window.cambiarSemanaCliente=async function(clientId){
   if(!c)return;
   const week=parseInt(document.getElementById('cli-changeweek-'+clientId).value);
   c.activeWeek=week;
+  if(cvWeekInfo[clientId])cvWeekInfo[clientId].startWeek=week;
   c.startDate=document.getElementById('cli-start-'+clientId)?.value||defaultStartDate();
   await updateDoc(doc(db,'clients',clientId),{activeWeek:week,startDate:c.startDate});
   toast('✅ Ahora arranca desde semana '+week);
@@ -7727,7 +7774,7 @@ async function addMember(){
   const plan=planes.find(p=>p.id===activePlanId);
   document.getElementById('nm-name').value='';
   document.getElementById('nm-email').value='';
-  document.getElementById('nm-startdate').value='';
+  document.getElementById('nm-startdate').value=nextMondayDate();
   // Desmarcar checkboxes
   document.querySelectorAll('#nm-extra-plans input').forEach(cb=>cb.checked=false);
   const planNames=allPlanIds.map(pid=>planes.find(p=>p.id===pid)?.name).filter(Boolean).join(', ');
@@ -10259,14 +10306,14 @@ async function buildNotifications(){
   });
 
   // Planes en su última semana cargada: si no se carga la siguiente, el
-  // domingo los alumnos vuelven a la semana 1. Se agrupa por plan porque los
+  // domingo los alumnos vuelven a la semana 1 o la ven duplicada. Se agrupa por plan porque los
   // planes fijos son compartidos.
   const ending={};
   const notExpired=exp=>!exp||new Date(exp+'T00:00:00')>=today;
   const checkEnding=(plan,member,name)=>{
     if(!plan||plan.continuo||!member.startDate)return;
     const weekNums=planWeekNums(plan);
-    if(weekNums.length<2)return;
+    if(weekNums.length<(plan.repeatLast?1:2))return;
     const cur=memberWeekView(plan,member).cur;
     if(cur.num!==weekNums[weekNums.length-1])return;
     (ending[plan.id]??={plan,names:[],from:cur.from}).names.push(name);
@@ -10286,7 +10333,7 @@ async function buildNotifications(){
   });
   clients.forEach(c=>{
     const weekNums=Object.keys(c.weeks||{}).map(Number).sort((a,b)=>a-b);
-    if(weekNums.length<2||!c.startDate||!notExpired(c.expiry))return;
+    if(weekNums.length<(c.repeatLast?1:2)||!c.startDate||!notExpired(c.expiry))return;
     const tl=clientWeekTimeline(c);const cur=tl[tl.length-1];
     if(cur.num!==weekNums[weekNums.length-1])return;
     notifs.push({tipo:'finplan',texto:`📅 La rutina de ${c.name} termina esta semana: cargá la semana siguiente`,fecha:cur.from,targetView:'trainer',order:1,planId:c.id});
@@ -10718,7 +10765,7 @@ window.asignarAPlanGrupal=function(docId){
         </label>`;
       }).join('')}
     </div>
-    <div class="fg"><label>¿Cuándo arranca? (vacío = hoy)</label><input type="date" id="asig-start"></div>
+    <div class="fg"><label>¿Cuándo arranca? (vacío = próximo lunes)</label><input type="date" id="asig-start" value="${nextMondayDate()}"></div>
     <button class="btn bp" onclick="confirmarAsignacionPlanGrupal('${docId}')">✅ Asignar</button>
   </div>`;
 };

@@ -345,3 +345,12 @@ El login de la CLI funciona (arreglado 2026-07-13 actualizando `firebase-tools`)
 
 ## Revisión
 (completar al terminar la implementación)
+
+# Semanas duplicadas claras para el profe (2026-12-18)
+- [x] En modo duplicar manda el número de semana: cargar la 6 no cambia lo que se ve en la 5 y aparece sola el domingo
+- [x] Cartel solo para el profe: "Duplicada de la 1 · cargá la 6"; el alumno ve "Semana 5"
+- [x] "Agregar semana" y "duplicar semana" sugieren el número que sigue para esa persona
+- [x] Fecha de inicio sugerida: próximo lunes al asignar un plan
+- [x] Guardar un cliente individual no cambia su semana de inicio
+- [x] Prueba en node de la lógica de semanas
+- [ ] Probar en la app real y desplegar
